@@ -1,5 +1,3 @@
-from pickletools import read_string1
-
 import pytest
 
 @pytest.mark.xfail(reason="Найден баг в приложении, из-за которого тест падает с ошибкой")

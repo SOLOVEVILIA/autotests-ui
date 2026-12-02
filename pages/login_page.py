@@ -1,9 +1,10 @@
+from playwright.sync_api import Page
+
 from components.authentication.login_form_component import LoginFormComponent
+from elements.button import Button
 from elements.link import Link
 from elements.text import Text
 from pages.base_page import BasePage
-from elements.button import Button
-from playwright.sync_api import Page, expect
 
 
 class LoginPage(BasePage):
@@ -13,9 +14,11 @@ class LoginPage(BasePage):
         self.login_form = LoginFormComponent(page)
 
         # Описываем атрибуты класса / элементы на странице
-        self.login_button = Button(page, 'login-page-login-button', 'Login')
-        self.registration_link = Link(page, "login-page-registration-link", 'Registration')
-        self.wrong_email_or_password_alert = Text(page, 'login-page-wrong-email-or-password-alert', 'Wrong email or password')
+        self.login_button = Button(page, "login-page-login-button", "Login")
+        self.registration_link = Link(page, "login-page-registration-link", "Registration")
+        self.wrong_email_or_password_alert = Text(
+            page, "login-page-wrong-email-or-password-alert", "Wrong email or password"
+        )
 
     def click_login_button(self):
         self.login_button.click()
@@ -26,5 +29,5 @@ class LoginPage(BasePage):
 
     def check_visible_wrong_email_or_password_alert(self):
         self.wrong_email_or_password_alert.check_visible()
-        self.wrong_email_or_password_alert.check_have_text('Wrong email or password')
+        self.wrong_email_or_password_alert.check_have_text("Wrong email or password")
 

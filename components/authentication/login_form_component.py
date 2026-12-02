@@ -1,8 +1,7 @@
 from playwright.sync_api import Page
 
-from components.base_component import BaseComponent, expect
+from components.base_component import BaseComponent
 from elements.input import Input
-from elements.button import Button
 
 
 class LoginFormComponent(BaseComponent):
@@ -12,7 +11,6 @@ class LoginFormComponent(BaseComponent):
         # Описываем атрибуты класса / элементы на странице
         self.email_input = Input(page, "login-form-email-input", "Email")
         self.password_input = Input(page, "login-form-password-input", "Password")
-        self.login_button = Button(page, "login-page-login-button", "Login button")
 
     # Метод заполнения форм с проверкой полей
     def fill(self, email: str, password: str):
@@ -29,5 +27,3 @@ class LoginFormComponent(BaseComponent):
 
         self.password_input.check_visible()
         self.password_input.check_have_value(password)
-
-        self.login_button.check_visible()

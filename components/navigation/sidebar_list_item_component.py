@@ -5,7 +5,7 @@ from elements.icon import Icon
 from elements.text import Text
 from elements.button import Button
 
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page
 
 
 class SidebarListItemComponent(BaseComponent):

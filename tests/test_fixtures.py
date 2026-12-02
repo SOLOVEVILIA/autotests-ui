@@ -1,5 +1,3 @@
-from time import clock_settime
-
 import pytest
 
 

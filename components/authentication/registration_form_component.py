@@ -1,7 +1,7 @@
+from playwright.sync_api import Page
+
 from components.base_component import BaseComponent
-from playwright.sync_api import Page, expect
 from elements.input import Input
-from elements.button import Button
 
 
 class RegistrationFormComponent(BaseComponent):
@@ -11,7 +11,6 @@ class RegistrationFormComponent(BaseComponent):
         self.email_input = Input(page, "registration-form-email-input", "Email")
         self.username_input = Input(page, "registration-form-username-input", "Username")
         self.password_input = Input(page, "registration-form-password-input", "Password")
-        self.registration_button = Button(page, "registration-page-registration-button", "Registration button")
 
     # Метод заполнения форм с проверкой полей на странице регистрации
     def fill(self, email: str, username: str, password: str):
@@ -25,7 +24,7 @@ class RegistrationFormComponent(BaseComponent):
         self.password_input.check_have_value(password)
 
     # Метод проверки видимости полей и наличия значений
-    def click_visible(self, email: str, username: str, password: str):
+    def check_visible(self, email: str, username: str, password: str):
         self.email_input.check_visible()
         self.email_input.check_have_value(email)
 
@@ -34,5 +33,3 @@ class RegistrationFormComponent(BaseComponent):
 
         self.password_input.check_visible()
         self.password_input.check_have_value(password)
-
-        self.registration_button.check_visible()
