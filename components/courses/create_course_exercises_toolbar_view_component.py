@@ -1,4 +1,4 @@
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page
 from components.base_component import BaseComponent
 from elements.button import Button
 from elements.text import Text
@@ -20,6 +20,8 @@ class CreateCourseExercisesToolbarViewComponent(BaseComponent):
 
     def check_visible(self):
         self.title.check_visible()
+        self.title.check_have_text("Exercises")
+
         self.create_exercise_button.check_visible()
 
     def click_create_exercise_button(self):
