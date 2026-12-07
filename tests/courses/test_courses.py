@@ -50,4 +50,68 @@ class TestCourses:
             index=0, title="Playwright", max_score="100", min_score="10", estimated_time="2 weeks"
         )
 
+    def test_edit_course(
+            self,
+            create_course_page: CreateCoursePage,
+            courses_list_page: CoursesListPage,
+    ):
+        # Открываем страницу создания курса
+        create_course_page.visit("https://nikita-filonov.github.io/qa-automation-engineer-ui-course/#/courses/create")
+
+        # Загружаем изображение и заполняем форму валидными данными
+        create_course_page.image_upload_widget.upload_preview_image(
+            "./testdata/files/image.png"
+        )
+
+        original_data = {
+            "title": "Playwright",
+            "estimated_time": "2 weeks",
+            "description": "Playwright basics",
+            "max_score": "100",
+            "min_score": "10",
+        }
+        create_course_page.create_course_form.fill(**original_data)
+
+        # Проверяем, что кнопка создания курса стала активной, и нажимаем её
+        create_course_page.create_course_toolbar.check_visible(
+            is_create_course_disabled=False
+        )
+        create_course_page.create_course_toolbar.click_create_course_button()
+
+        # Проверяем, что курс появился в списке
+        courses_list_page.course_view.check_visible(
+            index=0,
+            title=original_data["title"],
+            max_score=original_data["max_score"],
+            min_score=original_data["min_score"],
+            estimated_time=original_data["estimated_time"],
+        )
+
+        # Через меню карточки нажимаем "Edit"
+        courses_list_page.course_view.menu.click_edit(index=0)
+
+        # Проверяем, что форма редактирования открылась с исходными значениями
+        create_course_page.create_course_form.check_visible(**original_data)
+
+        # Изменяем все поля формы
+        updated_data = {
+            "title": "Playwright Advanced",
+            "estimated_time": "3 weeks",
+            "description": "Advanced Playwright techniques",
+            "max_score": "200",
+            "min_score": "20",
+        }
+        create_course_page.create_course_form.fill(**updated_data)
+
+        # Сохраняем изменения (та же кнопка тулбара на странице редактирования)
+        create_course_page.create_course_toolbar.click_create_course_button()
+
+        # Проверяем, что карточка курса обновилась
+        courses_list_page.course_view.check_visible(
+            index=0,
+            title=updated_data["title"],
+            max_score=updated_data["max_score"],
+            min_score=updated_data["min_score"],
+            estimated_time=updated_data["estimated_time"],
+        )
 
