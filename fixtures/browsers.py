@@ -1,58 +1,34 @@
-from playwright.sync_api import sync_playwright, Page, Playwright  # Аннотация
 import pytest
+from playwright.sync_api import Playwright, Page
+
+from pages.authentication.registration_page import RegistrationPage
 
 
-# Упращение данной фикстуры через использование плагина pytest-playwright
-@pytest.fixture # Так как дефолтный scope=function, то не указываем его
+@pytest.fixture
 def chromium_page(playwright: Playwright) -> Page:
-    # Запускаем браузер и открываем новую страницу
     browser = playwright.chromium.launch(headless=False)
-    yield browser.new_page() # Позволяет вернуть данные до и после теста в pytest, в данном случае return не подойдет
+    yield browser.new_page()
     browser.close()
 
-@pytest.fixture(autouse=False, scope="session")
+
+@pytest.fixture(scope="session")
 def initialize_browser_state(playwright: Playwright):
-    # Запускаем браузер и открываем новую страницу
     browser = playwright.chromium.launch(headless=False)
-    # Задаём контекст (служебная информация для работы бразуера) для сохранения данных из localstorage
     context = browser.new_context()
     page = context.new_page()
 
-    # Переходим на страницу регистрации
-    page.goto("https://nikita-filonov.github.io/qa-automation-engineer-ui-course/#/auth/registration")
+    registration_page = RegistrationPage(page=page)
+    registration_page.visit('https://nikita-filonov.github.io/qa-automation-engineer-ui-course/#/auth/registration')
+    registration_page.registration_form.fill(email='user.name@gmail.com', username='username', password='password')
+    registration_page.click_registration_button()
 
-    # Ищем локаторы для инпутов и заполняем их данными: почта, имя пользователя, пароль
-    email_input = page.get_by_test_id("registration-form-email-input").locator('input')
-    email_input.fill("user@gmail.com")
-
-    username_input = page.get_by_test_id("registration-form-username-input").locator('input')
-    username_input.fill("username")
-
-    password_input = page.get_by_test_id("registration-form-password-input").locator('input')
-    password_input.fill("password")
-
-    # Ищем локатор для кнопки регистрации и "нажимаем" на неё
-    registration_button = page.get_by_test_id("registration-page-registration-button")
-    registration_button.click()
-
-    # Сохраняем состояние контекста в json файл
-    context.storage_state(path='browser-state.json')
-
-    # Закрываем браузер
+    context.storage_state(path="browser-state.json")
     browser.close()
 
 
-@pytest.fixture # scope=function по умолчанию
-def chromium_page_with_state(initialize_browser_state,playwright: Playwright) -> Page:
-    # Запускаем браузер и открываем новую страницу
+@pytest.fixture
+def chromium_page_with_state(initialize_browser_state, playwright: Playwright) -> Page:
     browser = playwright.chromium.launch(headless=False)
-    # Передаём контекст, чтобы не авторизовывваться повторно
-    context = browser.new_context(storage_state='browser-state.json')
-    page = context.new_page()
-    # Переходим на страницу courses
-    page.goto("https://nikita-filonov.github.io/qa-automation-engineer-ui-course/#/courses")
-
-    yield page
-
-    # Закрываем браузер
+    context = browser.new_context(storage_state="browser-state.json")
+    yield context.new_page()
     browser.close()
