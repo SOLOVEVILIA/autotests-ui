@@ -2,10 +2,25 @@ import pytest
 from pages.authentication.login_page import LoginPage
 from pages.authentication.registration_page import RegistrationPage
 from pages.dashboard.dashboard_page import DashboardPage
+from tools.allure.tags import AllureTag
+from tools.allure.epics import AllureEpic
+from tools.allure.features import AllureFeature
+from tools.allure.stories import AllureStory
+import allure
+from allure_commons.types import Severity
+
 
 @pytest.mark.regression
 @pytest.mark.authorization
+@allure.tag(AllureTag.REGRESSION, AllureTag.AUTHORIZATION)
+@allure.epic(AllureEpic.LMS)
+@allure.feature(AllureFeature.AUTHENTICATION)
+@allure.story(AllureStory.AUTHORIZATION)
+# Используем enum
 class TestAuthorization:
+        @allure.tag(AllureTag.USER_LOGIN)  # Используем enum
+        @allure.title("User login with correct email and password")
+        @allure.severity(Severity.BLOCKER)
         def test_successful_authorization(
                 self,
                 login_page: LoginPage,
@@ -39,6 +54,9 @@ class TestAuthorization:
                         (" ", "password")
                 ]
         )
+        @allure.tag(AllureTag.USER_LOGIN)  # Используем enum
+        @allure.title("User login with wrong email or password")
+        @allure.severity(Severity.CRITICAL)
         def test_wrong_email_or_password_authorization(self, login_page: LoginPage, email: str, password: str):
                 # Инициализация страницы LoginPage происходит через фикстуру
                 # Используем наши методы из pages для заполнения форм, нажатия на кнопку и проверки ошибки на странице
@@ -49,6 +67,9 @@ class TestAuthorization:
                 login_page.click_login_button()
                 login_page.check_visible_wrong_email_or_password_alert()
 
+        @allure.tag(AllureTag.NAVIGATION)  # Используем enum
+        @allure.title("Navigation from login page to registration page")
+        @allure.severity(Severity.NORMAL)
         def test_navigate_from_authorization_to_registration(
                 self,
                 login_page: LoginPage,
