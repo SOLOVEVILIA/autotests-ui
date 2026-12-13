@@ -1,4 +1,5 @@
 from playwright.sync_api import Page
+import allure
 
 from components.base_component import BaseComponent
 from elements.input import Input
@@ -13,6 +14,7 @@ class LoginFormComponent(BaseComponent):
         self.password_input = Input(page, "login-form-password-input", "Password")
 
     # Метод заполнения форм с проверкой полей
+    @allure.step("Fill login form")
     def fill(self, email: str, password: str):
         self.email_input.fill(email)
         self.email_input.check_have_value(email)
@@ -21,6 +23,7 @@ class LoginFormComponent(BaseComponent):
         self.password_input.check_have_value(password)
 
     # Проверка алерта при невалидных данных
+    @allure.step("Check visible login form")
     def check_visible(self, email: str, password: str):
         self.email_input.check_visible()
         self.email_input.check_have_value(email)

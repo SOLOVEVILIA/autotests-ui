@@ -1,4 +1,5 @@
 from playwright.sync_api import Page
+import allure
 
 from components.base_component import BaseComponent
 from elements.input import Input
@@ -13,6 +14,7 @@ class RegistrationFormComponent(BaseComponent):
         self.password_input = Input(page, "registration-form-password-input", "Password")
 
     # Метод заполнения форм с проверкой полей на странице регистрации
+    @allure.step("Fill registration form")
     def fill(self, email: str, username: str, password: str):
         self.email_input.fill(email)
         self.email_input.check_have_value(email)
@@ -24,6 +26,7 @@ class RegistrationFormComponent(BaseComponent):
         self.password_input.check_have_value(password)
 
     # Метод проверки видимости полей и наличия значений
+    @allure.step("Check visible registration form")
     def check_visible(self, email: str, username: str, password: str):
         self.email_input.check_visible()
         self.email_input.check_have_value(email)
