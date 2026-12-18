@@ -8,6 +8,8 @@ from tools.allure.stories import AllureStory
 import allure
 from allure_commons.types import Severity
 
+from config import settings
+from tools.routes import AppRoute
 
 @pytest.mark.regression
 @pytest.mark.registration
@@ -24,7 +26,10 @@ class TestRegistration:
         def test_successful_registration(self, registration_page: RegistrationPage, dashboard_page: DashboardPage):
                 # Переходим на страницу регистрации
                 # Пришлось исправить этот тест тоже, так как он входит в скоуп regression и он падал, после создания компонентов с использованием паттерна PageComponent
-                registration_page.visit("https://nikita-filonov.github.io/qa-automation-engineer-ui-course/#/auth/registration")
-                registration_page.registration_form.fill("user@gmail.com", "username", "password")
+                registration_page.visit(AppRoute.REGISTRATION)
+                registration_page.registration_form.fill(
+                        settings.test_user.email,
+                        settings.test_user.username,
+                        settings.test_user.password,)
                 registration_page.click_registration_button()
                 dashboard_page.dashboard_toolbar.check_visible()
