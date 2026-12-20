@@ -38,7 +38,7 @@ class TestCourses:
 
     @allure.title("Create course")
     @allure.severity(Severity.CRITICAL)
-    def test_create_course(self, create_course_page: CreateCoursePage, courses_list_page:CoursesListPage, chromium_page_with_state: Page):
+    def test_create_course(self, create_course_page: CreateCoursePage, courses_list_page:CoursesListPage, page_with_state: Page):
         create_course_page.visit(AppRoute.COURSES_CREATE)
 
         create_course_page.create_course_toolbar.check_visible(is_create_course_disabled=True)
