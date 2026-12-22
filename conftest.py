@@ -3,5 +3,6 @@
 # Добавленные плагины тут будут доступны глобально, по всему проекту
 pytest_plugins = (
     "fixtures.browsers",
+    "fixtures.allure",
     "fixtures.pages"
 )
