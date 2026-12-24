@@ -1,0 +1,139 @@
+from playwright.sync_api import Page
+import pytest
+import allure
+from tools.allure.tags import AllureTag # Импортируем enum с тегами
+from tools.allure.epics import AllureEpic
+from tools.allure.features import AllureFeature
+from tools.allure.stories import AllureStory
+from allure_commons.types import Severity
+
+from pages.courses.create_course_page import CreateCoursePage
+from pages.courses.courses_list_page import CoursesListPage
+
+from config import settings
+from tools.routes import AppRoute
+
+
+# Добавлены декораторы
+@pytest.mark.courses
+@pytest.mark.regression
+@allure.tag(AllureTag.REGRESSION, AllureTag.COURSES) # Добавили теги
+@allure.epic(AllureEpic.LMS)
+@allure.feature(AllureFeature.COURSES)
+@allure.story(AllureStory.COURSES)
+@allure.parent_suite(AllureEpic.LMS)
+@allure.suite(AllureFeature.COURSES)
+@allure.sub_suite(AllureStory.COURSES)
+class TestCourses:
+    @allure.title("Check displaying of empty courses list")
+    @allure.severity(Severity.NORMAL)
+    def test_empty_courses_list(self, courses_list_page: CoursesListPage):
+        courses_list_page.visit(AppRoute.COURSES)
+
+        courses_list_page.sidebar.check_visible()
+        courses_list_page.navbar.check_visible(settings.test_user.username)
+
+        courses_list_page.toolbar_view.check_visible()
+        courses_list_page.check_visible_empty_view()
+
+    @allure.title("Create course")
+    @allure.severity(Severity.CRITICAL)
+    def test_create_course(self, create_course_page: CreateCoursePage, courses_list_page:CoursesListPage, page_with_state: Page):
+        create_course_page.visit(AppRoute.COURSES_CREATE)
+
+        create_course_page.create_course_toolbar.check_visible(is_create_course_disabled=True)
+        create_course_page.image_upload_widget.check_visible(is_image_uploaded=False)
+        create_course_page.create_course_form.check_visible(
+            title="", estimated_time="", description="", max_score="0", min_score="0"
+        )
+        create_course_page.exercises_toolbar.check_visible()
+        create_course_page.exercises_empty_view.check_visible(
+                title='There is no exercises',
+                description='Click on "Create exercise" button to create new exercise'
+            )
+
+        create_course_page.image_upload_widget.upload_preview_image(settings.test_data.image_png_file)
+        create_course_page.image_upload_widget.check_visible(is_image_uploaded=True)
+
+        create_course_page.create_course_form.fill(
+            title="Playwright",
+            estimated_time="2 weeks",
+            description="Playwright",
+            max_score="100",
+            min_score="10",
+        )
+        create_course_page.create_course_toolbar.check_visible(is_create_course_disabled=False)
+        create_course_page.create_course_toolbar.click_create_course_button()
+
+        courses_list_page.toolbar_view.check_visible()
+        courses_list_page.course_view.check_visible(
+            index=0, title="Playwright", max_score="100", min_score="10", estimated_time="2 weeks"
+        )
+
+    @allure.title("Edit course")
+    @allure.severity(Severity.CRITICAL)
+    def test_edit_course(
+            self,
+            create_course_page: CreateCoursePage,
+            courses_list_page: CoursesListPage,
+    ):
+        # Открываем страницу создания курса
+        create_course_page.visit(AppRoute.COURSES_CREATE)
+
+        # Загружаем изображение и заполняем форму валидными данными
+        create_course_page.image_upload_widget.upload_preview_image(
+            settings.test_data.image_png_file
+        )
+
+        original_data = {
+            "title": "Playwright",
+            "estimated_time": "2 weeks",
+            "description": "Playwright basics",
+            "max_score": "100",
+            "min_score": "10",
+        }
+        create_course_page.create_course_form.fill(**original_data)
+
+        # Проверяем, что кнопка создания курса стала активной, и нажимаем её
+        create_course_page.create_course_toolbar.check_visible(
+            is_create_course_disabled=False
+        )
+        create_course_page.create_course_toolbar.click_create_course_button()
+
+        # Проверяем, что курс появился в списке
+        courses_list_page.course_view.check_visible(
+            index=0,
+            title=original_data["title"],
+            max_score=original_data["max_score"],
+            min_score=original_data["min_score"],
+            estimated_time=original_data["estimated_time"],
+        )
+
+        # Через меню карточки нажимаем "Edit"
+        courses_list_page.course_view.menu.click_edit(index=0)
+
+        # Проверяем, что форма редактирования открылась с исходными значениями
+        create_course_page.create_course_form.check_visible(**original_data)
+
+        # Изменяем все поля формы
+        updated_data = {
+            "title": "Playwright Advanced",
+            "estimated_time": "3 weeks",
+            "description": "Advanced Playwright techniques",
+            "max_score": "200",
+            "min_score": "20",
+        }
+        create_course_page.create_course_form.fill(**updated_data)
+
+        # Сохраняем изменения (та же кнопка тулбара на странице редактирования)
+        create_course_page.create_course_toolbar.click_create_course_button()
+
+        # Проверяем, что карточка курса обновилась
+        courses_list_page.course_view.check_visible(
+            index=0,
+            title=updated_data["title"],
+            max_score=updated_data["max_score"],
+            min_score=updated_data["min_score"],
+            estimated_time=updated_data["estimated_time"],
+        )
+
