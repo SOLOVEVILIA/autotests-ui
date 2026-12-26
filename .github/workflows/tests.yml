@@ -16,6 +16,7 @@ on:
 
 # Определяем все шаги, которые должны быть выполнены в рамках работы с тестами
 jobs:
+  # Джоба для запуска автотестов
   run-tests:
     runs-on: ubuntu-latest  # Указываем, что тесты будут запускаться на последней версии Ubuntu
 
@@ -42,7 +43,25 @@ jobs:
         run: |
           pytest -m regression --alluredir=allure-results --numprocesses 2  # Запускаем тесты, отмеченные как "regression", генерируем результаты для Allure
 
-      # 5. Шаг для получения истории отчётов Allure, если она существует
+      # 5. Шаг для сохранения результатов тестов в виде артефакта,
+      # чтобы передать их в следующую джобу publish-report
+      - name: Upload allure-results artifact
+        uses: actions/upload-artifact@v4  # Используем GitHub Action для загрузки артефакта
+        with:
+          name: allure-results  # Имя артефакта, по которому будем скачивать его в другой джобе
+          path: allure-results  # Указываем папку с результатами тестов, которую нужно сохранить
+
+  # Джоба для генерации и публикации отчёта Allure на GitHub Pages
+  publish-report:
+    needs: run-tests  # Джоба запускается только после успешного выполнения run-tests
+    runs-on: ubuntu-latest  # Указываем, что джоба будет запускаться на последней версии Ubuntu
+
+    steps:
+      # 1. Шаг, который будет клонировать ваш репозиторий на машину GitHub Actions
+      - name: Check out repository
+        uses: actions/checkout@v4  # Используем GitHub Action для клонирования репозитория
+
+      # 2. Шаг для получения истории отчётов Allure, если она существует
       - name: Get Allure history
         uses: actions/checkout@v4  # Опять клонируем репозиторий, чтобы получить историю отчётов
         if: always()  # Всегда выполняем, независимо от успеха или неудачи предыдущих шагов
@@ -51,7 +70,15 @@ jobs:
           ref: gh-pages  # Указываем ветку gh-pages для получения отчётов
           path: gh-pages  # Указываем путь для сохранения отчётов
 
-      # 6. Шаг для генерации и отображения отчёта Allure
+      # 3. Шаг для скачивания артефакта с результатами тестов,
+      # сохранённого в джобе run-tests
+      - name: Download allure-results artifact
+        uses: actions/download-artifact@v4  # Используем GitHub Action для скачивания артефакта
+        with:
+          name: allure-results  # Имя артефакта, совпадает с именем при загрузке
+          path: allure-results  # Указываем путь, куда нужно распаковать артефакт
+
+      # 4. Шаг для генерации и отображения отчёта Allure
       - name: Generates Allure Report with history
         uses: simple-elf/allure-report-action@v1.15  # Используем готовое решение из GitHub Marketplace для генерации Allure отчёта
         if: always()  # Этот шаг тоже всегда выполняется
@@ -62,12 +89,12 @@ jobs:
           gh_pages: gh-pages
           keep_reports: 100
 
-      # 7. Шаг для деплоя отчёта Allure на GitHub Pages, чтобы его можно было просматривать в браузере
+      # 5. Шаг для деплоя отчёта Allure на GitHub Pages, чтобы его можно было просматривать в браузере
       - name: Deploy report to Github Pages
         if: always()  # Выполняется всегда, независимо от успеха других шагов
         uses: peaceiris/actions-gh-pages@v4  # Используем GitHub Action для публикации отчёта на GitHub Pages
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}  # Токен для аутентификации на GitHub
           publish_branch: gh-pages  # Указываем, что отчёт будет опубликован в ветке gh-pages
-          publish_dir: allure-history  # Указываем папку, которая будет опубликована на GitHub Pages
+          publish_dir: allure-results  # Указываем папку, которая будет опубликована на GitHub Pages
           force_orphan: true
