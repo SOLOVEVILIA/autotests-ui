@@ -1,0 +1,1 @@
+{"uuid": "ffcbee82-ecc3-44b3-b7cb-1c51d35cf6ee", "children": ["4cf4b39d-8e65-480a-9e05-3163a754842e"], "befores": [{"name": "create_course_page", "status": "passed", "start": 1798286246661, "stop": 1798286246661}], "afters": [{"name": "create_course_page::<lambda>", "start": 1798286248926}], "start": 1798286246661, "stop": 1798286248926}
