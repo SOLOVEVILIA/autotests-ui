@@ -61,7 +61,6 @@ jobs:
           allure_report: allure-report
           gh_pages: gh-pages
           keep_reports: 100
-          github_token: ${{ secrets.GITHUB_TOKEN }}
 
       # 7. Шаг для деплоя отчёта Allure на GitHub Pages, чтобы его можно было просматривать в браузере
       - name: Deploy report to Github Pages
@@ -70,5 +69,5 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}  # Токен для аутентификации на GitHub
           publish_branch: gh-pages  # Указываем, что отчёт будет опубликован в ветке gh-pages
-          publish_dir: allure-results  # Указываем папку, которая будет опубликована на GitHub Pages
+          publish_dir: allure-history  # Указываем папку, которая будет опубликована на GitHub Pages
           force_orphan: true
